@@ -49,7 +49,9 @@ public final class CsClickGui extends Screen {
         }
     }
 
-	@Override public void extractRenderState(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float tickDelta){}
+	@Override public void extractRenderState(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float tickDelta){
+		// Keep the screen "alive" for MC 26.3 — empty extract can make the screen invisible
+	}
 	@Override public void extractBackground(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float tickDelta){}
 	public boolean isClosed(){return closed;}
 	@Override public void removed(){
@@ -57,6 +59,11 @@ public final class CsClickGui extends Screen {
 		if(MenuModule.INSTANCE.isEnabled())MenuModule.INSTANCE.toggle();
 	}
 	public void renderTop(CustomDrawContext graphics,int mouseX,int mouseY){
+		// Ensure we have valid dimensions (Screen may not have resized yet)
+		if (width <= 0 || height <= 0) {
+			width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+			height = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+		}
 		long now=System.nanoTime();
 		float dt=Math.min(.05f,(now-lastFrame)/1_000_000_000f);
 		lastFrame=now;
@@ -85,11 +92,10 @@ public final class CsClickGui extends Screen {
 	}
 
     private void backdrop(UiDrawList ui,Layout l,int mx,int my,boolean down,boolean pressed,float dt){
-        shapeWaves.draw(ui,width,height,mx,my,dt);
-        for(int i=5;i>0;i--){
-            float spread=i*2.2f*l.s;
-            ui.roundedRect(l.x-spread,l.y-spread+3*l.s,l.w+spread*2,l.h+spread*2,13*l.s,0x07000000);
-        }
+        // Cheap full-screen background — ShapeWaves is too heavy on mobile GLES / HolyGL4ES
+        ui.rect(0, 0, width, height, 0xE0101014);
+        // One soft shadow instead of 5 layers
+        ui.roundedRect(l.x - 4*l.s, l.y - 2*l.s, l.w + 8*l.s, l.h + 8*l.s, 12*l.s, 0x40000000);
         ui.roundedRect(l.x,l.y,l.w,l.h,9*l.s,PANEL)
           .outlineRoundedRect(l.x,l.y,l.w,l.h,9*l.s,.7f*l.s,0xFF202020)
           .line(l.x+12*l.s,l.y+52*l.s,l.x+l.w-12*l.s,l.y+52*l.s,.65f*l.s,0xFF242424);

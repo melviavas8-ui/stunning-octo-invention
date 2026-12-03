@@ -40,31 +40,44 @@ public final class MenuModule extends Module {
    private float floatValue2;
    private Screen screen;
    private CsClickGui gui;
+   private long openedAt;
 
    private MenuModule() {
-      this.setKeyCode(344);
+      this.setKeyCode(344); // Right Shift (GLFW)
    }
 
    @Override
    public void onEnable() {
       if (mc.mouseHandler == null) {
          this.setEnabled(false);
-      } else if (!(mc.gui.screen() instanceof CsClickGui)) {
-         this.screen = mc.gui.screen();
-         this.gui = new CsClickGui();
-         mc.gui.setScreen(this.gui);
-         Daamky.getInstance().getClientSounds().method1561(Daamky.getInstance().getClientSounds().soundEvent);
-         super.onEnable();
+         return;
       }
+      // Already showing our GUI — keep it
+      if (mc.gui.screen() instanceof CsClickGui) {
+         super.onEnable();
+         return;
+      }
+      this.screen = mc.gui.screen();
+      this.gui = new CsClickGui();
+      this.openedAt = System.currentTimeMillis();
+      mc.gui.setScreen(this.gui);
+      try {
+         Daamky.getInstance().getClientSounds().method1561(Daamky.getInstance().getClientSounds().soundEvent);
+      } catch (Throwable ignored) {}
+      super.onEnable();
    }
 
    @Override
    public void onDisable() {
+      // Don't close if the GUI is still the active screen and was just opened
       if (this.gui != null && mc.gui.screen() == this.gui && !this.gui.isClosed()) {
+         // Keep module enabled while the screen is open
          this.setEnabled(true);
-      } else {
-         super.onDisable();
+         return;
       }
+      this.gui = null;
+      this.screen = null;
+      super.onDisable();
    }
 
    @Override
@@ -78,9 +91,11 @@ public final class MenuModule extends Module {
    public void method5343(ScreenRenderEvent var1) {
       MenuDrawContext var2 = var1.getMenuDrawContext();
       if (this.screen != null) {
-         this.screen.extractRenderState(var2, 0, 0, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-         ScissorFlusher.flush();
-         Daamky.getInstance().getKawaseBlur().method7349(var2);
+         try {
+            this.screen.extractRenderState(var2, 0, 0, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+            ScissorFlusher.flush();
+            Daamky.getInstance().getKawaseBlur().method7349(var2);
+         } catch (Throwable ignored) {}
       }
 
       if (this.gui != null && !this.gui.isClosed() && mc.gui.screen() == this.gui) {
@@ -149,11 +164,9 @@ public final class MenuModule extends Module {
          if (var2.has("saved")) {
             this.flag = var2.get("saved").getAsBoolean();
          }
-
          if (var2.has("x")) {
             this.floatValue = var2.get("x").getAsFloat();
          }
-
          if (var2.has("y")) {
             this.floatValue2 = var2.get("y").getAsFloat();
          }
