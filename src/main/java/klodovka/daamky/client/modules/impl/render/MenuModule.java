@@ -3,6 +3,7 @@ package klodovka.daamky.client.modules.impl.render;
 import com.darkmagician6.eventapi.EventTarget;
 import com.google.gson.JsonObject;
 import java.util.List;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
 import klodovka.daamky.ModuleCategory;
 import klodovka.daamky.ModuleInfo;
@@ -14,9 +15,13 @@ import klodovka.daamky.client.settings.BooleanSetting;
 import klodovka.daamky.client.settings.ModeSetting;
 import klodovka.daamky.client.settings.Setting;
 import klodovka.daamky.client.settings.SliderSetting;
-import klodovka.daamky.utility.render.ScissorFlusher;
 import klodovka.daamky.utility.render.display.base.MenuDrawContext;
 
+/**
+ * Blade-style overlay menu: does NOT call setScreen.
+ * Renders on top of the world via ScreenRenderEvent and releases the mouse.
+ * This is the reliable open path on MC 26.3 (SDL).
+ */
 @ModuleInfo(
    name = "Menu",
    category = ModuleCategory.RENDER,
@@ -38,12 +43,16 @@ public final class MenuModule extends Module {
    private boolean flag;
    private float floatValue;
    private float floatValue2;
-   private Screen screen;
    private CsClickGui gui;
-   private long openedAt;
+   private boolean overlayOpen;
+   private boolean grabbedMouseBeforeOpen;
 
    private MenuModule() {
-      this.setKeyCode(344); // Right Shift (GLFW)
+      this.setKeyCode(344); // Right Shift
+   }
+
+   public boolean isOverlayOpen() {
+      return this.overlayOpen && this.gui != null && !this.gui.isClosed();
    }
 
    @Override
@@ -52,16 +61,18 @@ public final class MenuModule extends Module {
          this.setEnabled(false);
          return;
       }
-      // Already showing our GUI — keep it
-      if (mc.gui.screen() instanceof CsClickGui) {
-         super.onEnable();
+      if (this.overlayOpen && this.gui != null && !this.gui.isClosed()) {
+         // already open
          return;
       }
-      this.screen = mc.gui.screen();
       this.gui = new CsClickGui();
-      this.openedAt = System.currentTimeMillis();
-      // 26.3: screen is set via Gui.setScreen
-      mc.gui.setScreen(this.gui);
+      this.overlayOpen = true;
+      this.grabbedMouseBeforeOpen = mc.mouseHandler.isMouseGrabbed();
+      try {
+         // free cursor like Blade MenuOverlay.open
+         KeyMapping.releaseAll();
+         mc.mouseHandler.releaseMouse();
+      } catch (Throwable ignored) {}
       try {
          Daamky.getInstance().getClientSounds().method1561(Daamky.getInstance().getClientSounds().soundEvent);
       } catch (Throwable ignored) {}
@@ -70,15 +81,29 @@ public final class MenuModule extends Module {
 
    @Override
    public void onDisable() {
-      // Don't close if the GUI is still the active screen and was just opened
-      if (this.gui != null && mc.gui.screen() == this.gui && !this.gui.isClosed()) {
-         // Keep module enabled while the screen is open
-         this.setEnabled(true);
-         return;
-      }
-      this.gui = null;
-      this.screen = null;
+      closeOverlay(true);
       super.onDisable();
+   }
+
+   public void forceClose() {
+      closeOverlay(true);
+      this.setEnabled(false);
+   }
+
+   private void closeOverlay(boolean restoreMouse) {
+      this.overlayOpen = false;
+      if (this.gui != null) {
+         try { this.gui.markClosed(); } catch (Throwable ignored) {}
+         this.gui = null;
+      }
+      if (restoreMouse && this.grabbedMouseBeforeOpen) {
+         try {
+            if (mc.screen == null) {
+               mc.mouseHandler.grabMouse();
+            }
+         } catch (Throwable ignored) {}
+      }
+      this.grabbedMouseBeforeOpen = false;
    }
 
    @Override
@@ -90,19 +115,18 @@ public final class MenuModule extends Module {
 
    @EventTarget(3)
    public void method5343(ScreenRenderEvent var1) {
-      // Fallback draw if Screen.extractRenderState did not run this frame
-      if (this.gui != null && !this.gui.isClosed() && mc.gui.screen() == this.gui) {
-         try {
-            this.gui.renderTop(var1.getMenuDrawContext(), var1.getMenuDrawContext().getMouseX(), var1.getMenuDrawContext().getMouseY());
-         } catch (Throwable ignored) {}
+      if (!this.overlayOpen || this.gui == null || this.gui.isClosed()) {
+         return;
       }
-   }
-
-   /** Close without the onDisable guard that keeps the module enabled while the screen is open. */
-   public void forceClose() {
-      this.gui = null;
-      this.screen = null;
-      this.setEnabled(false);
+      MenuDrawContext ctx = var1.getMenuDrawContext();
+      try {
+         // Ensure gui has screen size even without being a real Screen
+         this.gui.ensureSize(
+            mc.getWindow().getGuiScaledWidth(),
+            mc.getWindow().getGuiScaledHeight()
+         );
+         this.gui.renderTop(ctx, ctx.getMouseX(), ctx.getMouseY());
+      } catch (Throwable ignored) {}
    }
 
    public boolean method5344() {

@@ -38,7 +38,7 @@ public final class CsClickGui extends Screen {
 	private final CsSettingsPanel settings=new CsSettingsPanel();
 	private final CsRubberSegment categorySegment=new CsRubberSegment();
 	private Module bindingModule;
-	private boolean previousDown, previousRightDown;
+	private boolean previousDown, previousRightDown, previousEsc;
 	private boolean searchFocused, activeFirst, favoritesOnly, compactColumns, closed;
 	private static final Set<String> FAVORITES=new HashSet<>();
 	private String search="";
@@ -63,6 +63,8 @@ public final class CsClickGui extends Screen {
 	@Override public void extractBackground(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float tickDelta){}
 
 	public boolean isClosed(){return closed;}
+	public void markClosed(){closed=true;settings.released();}
+	public void ensureSize(int w,int h){if(w>0)width=w;if(h>0)height=h;}
 
 	@Override public void removed(){
 		closed=true;settings.released();super.removed();
@@ -100,6 +102,16 @@ public final class CsClickGui extends Screen {
 		boolean pressed=down&&!previousDown;
 		boolean rightDown = KeyCompat.isMouseDown(1);
 		boolean rightPressed=rightDown&&!previousRightDown;
+		// Overlay mode: close on ESC edge (screen is null so Screen.keyPressed may not run)
+		boolean esc = KeyCompat.isKeyDown(256);
+		if (esc && !previousEsc) {
+			closed = true;
+			settings.released();
+			if (MenuModule.INSTANCE.isEnabled()) MenuModule.INSTANCE.forceClose();
+			previousDown=down; previousRightDown=rightDown; previousEsc=esc;
+			return;
+		}
+		previousEsc = esc;
 		Layout l=Layout.create(width,height);
 		boolean popupWasOpen=settings.popupOpen();
 		settings.dismissOutside(mouseX,mouseY,pressed);
