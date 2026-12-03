@@ -50,13 +50,21 @@ public final class CsClickGui extends Screen {
     }
 
 	@Override public void extractRenderState(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float tickDelta){
-		// Keep the screen "alive" for MC 26.3 — empty extract can make the screen invisible
+		// Native path: draw here so RShift open always shows the GUI (does not rely only on ScreenRenderEvent)
+		try {
+			if (width <= 0 || height <= 0) {
+				width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+				height = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+			}
+			CustomDrawContext ctx = CustomDrawContext.of(graphics);
+			renderTop(ctx, mouseX, mouseY);
+		} catch (Throwable ignored) {}
 	}
 	@Override public void extractBackground(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float tickDelta){}
 	public boolean isClosed(){return closed;}
 	@Override public void removed(){
 		closed=true;settings.released();super.removed();
-		if(MenuModule.INSTANCE.isEnabled())MenuModule.INSTANCE.toggle();
+		if(MenuModule.INSTANCE.isEnabled()) MenuModule.INSTANCE.forceClose();
 	}
 	public void renderTop(CustomDrawContext graphics,int mouseX,int mouseY){
 		// Ensure we have valid dimensions (Screen may not have resized yet)
@@ -92,26 +100,11 @@ public final class CsClickGui extends Screen {
 	}
 
     private void backdrop(UiDrawList ui,Layout l,int mx,int my,boolean down,boolean pressed,float dt){
-        // Cheap full-screen background — ShapeWaves is too heavy on mobile GLES / HolyGL4ES
-        ui.rect(0, 0, width, height, 0xE0101014);
-        // One soft shadow instead of 5 layers
-        ui.roundedRect(l.x - 4*l.s, l.y - 2*l.s, l.w + 8*l.s, l.h + 8*l.s, 12*l.s, 0x40000000);
+        // Minimal: no waves, no shadows, no tech-title physics, no corner lines
+        ui.rect(0, 0, width, height, 0xF0101014);
         ui.roundedRect(l.x,l.y,l.w,l.h,9*l.s,PANEL)
           .outlineRoundedRect(l.x,l.y,l.w,l.h,9*l.s,.7f*l.s,0xFF202020)
           .line(l.x+12*l.s,l.y+52*l.s,l.x+l.w-12*l.s,l.y+52*l.s,.65f*l.s,0xFF242424);
-        float cx=l.x+l.w/2;
-        ui.icon(cx,l.y-60*l.s,46*l.s,ACCENT,0xE001);
-        if(l.y+l.h+54*l.s<height-2*l.s)
-            techTitle.draw(ui,cx,l.y+l.h+54*l.s,31*l.s,l.s,mx,my,down,pressed,dt);
-        float ax=l.x-5*l.s,ay=l.y-5*l.s,bx=l.x+l.w+5*l.s,by=l.y+l.h+5*l.s;
-        ui.line(ax,ay,ax+14*l.s,ay,.6f*l.s,0x458C7C5E)
-          .line(ax,ay,ax,ay+14*l.s,.6f*l.s,0x458C7C5E)
-          .line(bx-14*l.s,ay,bx,ay,.6f*l.s,0x458C7C5E)
-          .line(bx,ay,bx,ay+14*l.s,.6f*l.s,0x458C7C5E)
-          .line(ax,by-14*l.s,ax,by,.6f*l.s,0x458C7C5E)
-          .line(ax,by,ax+14*l.s,by,.6f*l.s,0x458C7C5E)
-          .line(bx-14*l.s,by,bx,by,.6f*l.s,0x458C7C5E)
-          .line(bx,by-14*l.s,bx,by,.6f*l.s,0x458C7C5E);
     }
 
     private void sidebar(UiDrawList ui,Layout l,int mx,int my,boolean down,boolean pressed,float dt){
@@ -279,6 +272,14 @@ private static boolean hit(float mx,float my,float x,float y,float w,float h){
 		return super.keyPressed(event);
 	}
 	@Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
+		// While binding: mouse wheel becomes the bind (MOUSE3 = middle, wheel as special codes -2/-3)
+		if(bindingModule!=null){
+			Module target=bindingModule;
+			bindingModule=null;
+			// use middle-click code for wheel click-like; wheel direction as 2 with modifiers not available — store MOUSE3 (2)
+			target.setKeyCode(2);
+			return true;
+		}
 		Layout l=Layout.create(width,height);
 		if(hit((float)mouseX,(float)mouseY,l.mainX,l.y+119*l.s,l.mainW,l.h-131*l.s)){
 			scrollTarget=Math.max(0,Math.min(maxScroll,scrollTarget-(float)verticalAmount*36*l.s));
@@ -287,6 +288,19 @@ private static boolean hit(float mx,float my,float x,float y,float w,float h){
 		}
 		return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);
 	}
+
+	@Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent click, boolean doubled){
+		if(bindingModule!=null){
+			Module target=bindingModule;
+			bindingModule=null;
+			// click.button() is SDL mouse button; convert to GLFW-style mouse index used by KeyName
+			int glfwMouse = KeyCompat.mouseToGlfw(click.button());
+			target.setKeyCode(glfwMouse);
+			return true;
+		}
+		return super.mouseClicked(click, doubled);
+	}
+
 	@Override public boolean isPauseScreen(){return false;}
 
 	private record Layout(float x,float y,float w,float h,float s,float side,float mainX,float mainW){

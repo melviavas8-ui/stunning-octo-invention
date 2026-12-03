@@ -28,7 +28,7 @@ final class CsCardRenderer {
             boolean binding,
             float dt) {
         float p = m.animation.update(dt, 18);
-        for (int i = 3; i > 0; i--) ui.roundedRect(x - i * s, y - i * s + 2 * s, w + i * 2 * s, h + i * 2 * s, 8 * s, 0x08000000);
+        // No multi-layer card shadows (was 3 rounded rects per card every frame)
         int base = mix(0xFF131313, mix(0xFF131313, accent, .10f), p);
         ui.roundedRect(x, y, w, h, 6 * s, over ? mix(base, 0xFFFFFFFF, .025f) : base);
         ui.outlineRoundedRect(x, y, w, h, 6 * s, .6f * s, mix(0xFF242424, accent, .45f * p));

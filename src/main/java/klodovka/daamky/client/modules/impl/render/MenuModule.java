@@ -60,7 +60,12 @@ public final class MenuModule extends Module {
       this.screen = mc.gui.screen();
       this.gui = new CsClickGui();
       this.openedAt = System.currentTimeMillis();
-      mc.gui.setScreen(this.gui);
+      // 26.3: Gui.setScreen is the real entry; also try Minecraft.setScreen for safety
+      try {
+         mc.gui.setScreen(this.gui);
+      } catch (Throwable t) {
+         try { mc.setScreen(this.gui); } catch (Throwable ignored) {}
+      }
       try {
          Daamky.getInstance().getClientSounds().method1561(Daamky.getInstance().getClientSounds().soundEvent);
       } catch (Throwable ignored) {}
@@ -89,18 +94,14 @@ public final class MenuModule extends Module {
 
    @EventTarget(3)
    public void method5343(ScreenRenderEvent var1) {
-      MenuDrawContext var2 = var1.getMenuDrawContext();
-      if (this.screen != null) {
-         try {
-            this.screen.extractRenderState(var2, 0, 0, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-            ScissorFlusher.flush();
-            Daamky.getInstance().getKawaseBlur().method7349(var2);
-         } catch (Throwable ignored) {}
-      }
+      // Drawing is done inside CsClickGui.extractRenderState (native screen path).
+   }
 
-      if (this.gui != null && !this.gui.isClosed() && mc.gui.screen() == this.gui) {
-         this.gui.renderTop(var2, var2.getMouseX(), var2.getMouseY());
-      }
+   /** Close without the onDisable guard that keeps the module enabled while the screen is open. */
+   public void forceClose() {
+      this.gui = null;
+      this.screen = null;
+      this.setEnabled(false);
    }
 
    public boolean method5344() {
