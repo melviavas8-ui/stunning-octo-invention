@@ -15,7 +15,7 @@ import klodovka.daamky.client.settings.GroupSetting;
 import klodovka.daamky.client.settings.ModeSetting;
 import klodovka.daamky.client.settings.MultiSelectSetting;
 import klodovka.daamky.client.settings.SliderSetting;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Adapter between the CsClickGui widgets and the Daamky modules and settings. */
 public final class CsClickGuiModel {
@@ -345,20 +345,23 @@ public final class CsClickGuiModel {
 
     public static String keyName(int key) {
         if (key <= 0) return "NONE";
-        String n = GLFW.glfwGetKeyName(key, 0);
-        if (n != null && !n.isBlank()) return n.toUpperCase(java.util.Locale.ROOT);
+        try {
+            InputConstants.Key inputKey = InputConstants.getKey(key, -1);
+            String n = inputKey.getDisplayName().getString();
+            if (n != null && !n.isBlank()) return n.toUpperCase(java.util.Locale.ROOT);
+        } catch (Exception ignored) {}
         return switch (key) {
-            case GLFW.GLFW_KEY_SPACE -> "SPACE";
-            case GLFW.GLFW_KEY_LEFT_SHIFT -> "LSHIFT";
-            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "RSHIFT";
-            case GLFW.GLFW_KEY_LEFT_CONTROL -> "LCTRL";
-            case GLFW.GLFW_KEY_RIGHT_CONTROL -> "RCTRL";
-            case GLFW.GLFW_KEY_LEFT_ALT -> "LALT";
-            case GLFW.GLFW_KEY_RIGHT_ALT -> "RALT";
-            case GLFW.GLFW_KEY_TAB -> "TAB";
-            case GLFW.GLFW_KEY_ENTER -> "ENTER";
-            case GLFW.GLFW_KEY_CAPS_LOCK -> "CAPS";
-            default -> key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25 ? "F" + (key - GLFW.GLFW_KEY_F1 + 1) : "KEY" + key;
+            case InputConstants.KEY_SPACE -> "SPACE";
+            case InputConstants.KEY_LEFT_SHIFT -> "LSHIFT";
+            case InputConstants.KEY_RIGHT_SHIFT -> "RSHIFT";
+            case InputConstants.KEY_LEFT_CONTROL -> "LCTRL";
+            case InputConstants.KEY_RIGHT_CONTROL -> "RCTRL";
+            case InputConstants.KEY_LEFT_ALT -> "LALT";
+            case InputConstants.KEY_RIGHT_ALT -> "RALT";
+            case InputConstants.KEY_TAB -> "TAB";
+            case InputConstants.KEY_ENTER -> "ENTER";
+            case InputConstants.KEY_CAPS_LOCK -> "CAPS";
+            default -> key >= InputConstants.KEY_F1 && key <= InputConstants.KEY_F25 ? "F" + (key - InputConstants.KEY_F1 + 1) : "KEY" + key;
         };
     }
 

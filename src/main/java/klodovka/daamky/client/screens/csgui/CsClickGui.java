@@ -9,13 +9,13 @@ import klodovka.daamky.client.modules.impl.render.MenuModule;
 import klodovka.daamky.client.screens.csgui.CsClickGuiModel.Category;
 import klodovka.daamky.client.screens.csgui.CsClickGuiModel.Module;
 import klodovka.daamky.utility.render.display.base.CustomDrawContext;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 public final class CsClickGui extends Screen {
 	private static final int WHITE=0xFFF7F4EC, TEXT=0xFFD9D5C9, MUTED=0xFF898A85;
@@ -60,11 +60,10 @@ public final class CsClickGui extends Screen {
 		long now=System.nanoTime();
 		float dt=Math.min(.05f,(now-lastFrame)/1_000_000_000f);
 		lastFrame=now;
-		boolean down=GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(),
-			GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS;
+		long window = Minecraft.getInstance().getWindow().handle();
+		boolean down = InputConstants.isKeyDown(window, InputConstants.MOUSE_BUTTON_LEFT);
 		boolean pressed=down&&!previousDown;
-		boolean rightDown=GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(),
-			GLFW.GLFW_MOUSE_BUTTON_RIGHT)==GLFW.GLFW_PRESS;
+		boolean rightDown = InputConstants.isKeyDown(window, InputConstants.MOUSE_BUTTON_RIGHT);
 		boolean rightPressed=rightDown&&!previousRightDown;
 		Layout l=Layout.create(width,height);
 		boolean popupWasOpen=settings.popupOpen();
@@ -256,18 +255,18 @@ private static boolean hit(float mx,float my,float x,float y,float w,float h){
         if(bindingModule!=null){
             Module target=bindingModule;
             bindingModule=null;
-            if(event.key()==GLFW.GLFW_KEY_ESCAPE)return true;
-            int key=event.key()==GLFW.GLFW_KEY_BACKSPACE||event.key()==GLFW.GLFW_KEY_DELETE
+            if(event.key()==InputConstants.KEY_ESCAPE)return true;
+            int key=event.key()==InputConstants.KEY_BACKSPACE||event.key()==InputConstants.KEY_DELETE
                 ?-1:event.key();
             target.setKeyCode(key);
             return true;
         }		if(searchFocused){
-			if(event.key()==GLFW.GLFW_KEY_BACKSPACE){
+			if(event.key()==InputConstants.KEY_BACKSPACE){
 				if(!search.isEmpty())search=search.substring(0,search.offsetByCodePoints(search.length(),-1));scrollOffset=scrollTarget=0;
 				return true;
 			}
-			if(event.key()==GLFW.GLFW_KEY_ENTER){searchFocused=false;return true;}
-			if(event.key()==GLFW.GLFW_KEY_ESCAPE){searchFocused=false;return true;}
+			if(event.key()==InputConstants.KEY_ENTER){searchFocused=false;return true;}
+			if(event.key()==InputConstants.KEY_ESCAPE){searchFocused=false;return true;}
 		}
 		if(event.key()==MenuModule.INSTANCE.getKeyCode()){onClose();return true;}
 		return super.keyPressed(event);
