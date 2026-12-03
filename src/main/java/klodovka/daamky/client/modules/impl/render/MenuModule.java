@@ -60,12 +60,8 @@ public final class MenuModule extends Module {
       this.screen = mc.gui.screen();
       this.gui = new CsClickGui();
       this.openedAt = System.currentTimeMillis();
-      // 26.3: Gui.setScreen is the real entry; also try Minecraft.setScreen for safety
-      try {
-         mc.gui.setScreen(this.gui);
-      } catch (Throwable t) {
-         try { mc.setScreen(this.gui); } catch (Throwable ignored) {}
-      }
+      // 26.3: screen is set via Gui.setScreen
+      mc.gui.setScreen(this.gui);
       try {
          Daamky.getInstance().getClientSounds().method1561(Daamky.getInstance().getClientSounds().soundEvent);
       } catch (Throwable ignored) {}
