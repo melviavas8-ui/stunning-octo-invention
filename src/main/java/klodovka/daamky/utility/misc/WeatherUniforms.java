@@ -27,7 +27,7 @@ public final class WeatherUniforms {
       var0.method259("SkyYaw", var12);
       var0.method259("TanHalfFov", var13);
       var0.method259("Aspect", var14);
-      method800(var0, "SkyZenith", var1.floatValues);
+      method800(var0, "SkyDaamky", var1.floatValues);
       method800(var0, "SkyHorizon", var1.floatValues2);
       method800(var0, "SkyNadir", var1.floatValues3);
       method800(var0, "SunDir", var1.floatValues4);

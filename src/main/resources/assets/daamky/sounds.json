@@ -1,0 +1,72 @@
+{
+  "gui_open": {
+    "sounds": [
+      "daamky:gui_open"
+    ]
+  },
+  "gui_close": {
+    "sounds": [
+      "daamky:gui_close"
+    ]
+  },
+  "module_enable": {
+    "sounds": [
+      "daamky:module_enable"
+    ]
+  },
+  "module_disable": {
+    "sounds": [
+      "daamky:module_disable"
+    ]
+  },
+  "enable4": {
+    "sounds": [
+      "daamky:enable4"
+    ]
+  },
+  "disable4": {
+    "sounds": [
+      "daamky:disable4"
+    ]
+  },
+  "category_switch": {
+    "sounds": [
+      "daamky:category_switch"
+    ]
+  },
+  "slider_step": {
+    "sounds": [
+      "daamky:slider_step"
+    ]
+  },
+  "click_right": {
+    "sounds": [
+      "daamky:click_right"
+    ]
+  },
+  "click_left": {
+    "sounds": [
+      "daamky:click_left"
+    ]
+  },
+  "bind_set": {
+    "sounds": [
+      "daamky:bind_set"
+    ]
+  },
+  "bind_clear": {
+    "sounds": [
+      "daamky:bind_clear"
+    ]
+  },
+  "input_confirm": {
+    "sounds": [
+      "daamky:input_confirm"
+    ]
+  },
+  "input_cancel": {
+    "sounds": [
+      "daamky:input_cancel"
+    ]
+  }
+}

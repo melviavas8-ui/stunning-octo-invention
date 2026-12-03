@@ -15,7 +15,7 @@ import klodovka.daamky.Daamky;
 
 public final class SiteSession {
    private static final String text = "daamky.site.token";
-   private static final String text2 = "ZENITH_SITE_TOKEN";
+   private static final String text2 = "DAAMKY_SITE_TOKEN";
    private static final int CONST_intValue = 8;
    private static final int CONST_intValue2 = 4096;
    private static final long CONST_longValue = 10000L;
@@ -94,7 +94,7 @@ public final class SiteSession {
       if (!var0.isEmpty()) {
          return var0;
       } else {
-         var0 = method2300(System.getenv("ZENITH_SITE_TOKEN"), "environment");
+         var0 = method2300(System.getenv("DAAMKY_SITE_TOKEN"), "environment");
          if (!var0.isEmpty()) {
             return var0;
          } else {

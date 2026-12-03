@@ -110,7 +110,7 @@ public final class LightUtil {
       }
 
       if (var3) {
-         var11.withUniform("ZenithData", UniformType.UNIFORM_BUFFER);
+         var11.withUniform("DaamkyData", UniformType.UNIFORM_BUFFER);
       }
 
       CompareOp var13 = var0.getData2().getDepthTestFunction();

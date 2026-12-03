@@ -16,9 +16,9 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin({FolderData.class})
 public abstract class MixinRunArgsDirectories {
    @Unique
-   private static final String ZENITH$GAME_ASSET_INDEX = "29";
+   private static final String DAAMKY$GAME_ASSET_INDEX = "29";
    @Unique
-   private static final Logger ZENITH$LOGGER = LoggerFactory.getLogger("Daamky/Assets");
+   private static final Logger DAAMKY$LOGGER = LoggerFactory.getLogger("Daamky/Assets");
    @Shadow
    @Final
    public File assetDirectory;
@@ -35,10 +35,10 @@ public abstract class MixinRunArgsDirectories {
       if (!"29".equals(var1) && this.assetDirectory != null) {
          Path var2 = this.assetDirectory.toPath().resolve("indexes").resolve("29.json");
          if (!Files.isRegularFile(var2)) {
-            ZENITH$LOGGER.warn("Индекс ассетов {} не от этой версии, а {} рядом нет — остаёмся на {}", new Object[]{var1, var2, var1});
+            DAAMKY$LOGGER.warn("Индекс ассетов {} не от этой версии, а {} рядом нет — остаёмся на {}", new Object[]{var1, var2, var1});
             return var1;
          } else {
-            ZENITH$LOGGER.info("Индекс ассетов {} от другой версии игры, берём свой {}", var1, "29");
+            DAAMKY$LOGGER.info("Индекс ассетов {} от другой версии игры, берём свой {}", var1, "29");
             return "29";
          }
       } else {

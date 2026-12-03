@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Mixin({MappableRingBuffer.class})
 public class MixinMappableRingBuffer {
    @Unique
-   private static final int ZENITH_DEPTH = 6;
+   private static final int DAAMKY_DEPTH = 6;
 
    @ModifyConstant(
       method = {"<init>(Ljava/util/function/Supplier;II)V", "rotate()V", "close()V"},

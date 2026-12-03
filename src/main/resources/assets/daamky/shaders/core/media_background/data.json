@@ -1,0 +1,6 @@
+{
+    "vertex": "daamky:core/position_color",
+    "fragment": "daamky:core/media_background/fragment",
+    "samplers": [],
+    "uniforms": []
+}

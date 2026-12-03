@@ -182,7 +182,7 @@ public class MainMenuScreen extends Screen implements MinecraftAccess {
       float var11 = MenuTheme.snap(var2 - var10 / 2.0F);
       MenuSkin.panel(var1, var11, var3, var10, var9);
       float var12 = var3 + MenuSkin.TILE_INSET;
-      MenuSkin.accentTile(var1, var11 + MenuSkin.TILE_INSET, var12, MenuSkin.HEADER_TILE, MenuIcons.ZENITH);
+      MenuSkin.accentTile(var1, var11 + MenuSkin.TILE_INSET, var12, MenuSkin.HEADER_TILE, MenuIcons.DAAMKY);
       float var13 = MenuSkin.divider(var1, var11 + MenuSkin.TILE_INSET + MenuSkin.HEADER_TILE, var3, var9);
       var1.drawText(var4, var6, var13, var3 + (var9 - var4.height()) / 2.0F, MenuTheme.text());
       var13 += var4.width(var6);

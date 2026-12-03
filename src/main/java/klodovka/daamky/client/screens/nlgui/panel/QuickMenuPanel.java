@@ -280,7 +280,7 @@ public class QuickMenuPanel extends Panel {
    private void renderTopBar(MenuDrawContext var1, int var2, int var3, float var4, float var5, float var6, float var7, DaamkyStyle var8) {
       Font var9 = Fonts.NEW_MEDIUM.getFont(4.6F);
       var1.drawText(
-         var9, HoverInfo.spaced("ZENITH"), var4 + 8.0F, var5 + (23.0F - var9.height()) / 2.0F, var8.getTextTertiary().getDaamkyColor().method7294(var7)
+         var9, HoverInfo.spaced("DAAMKY"), var4 + 8.0F, var5 + (23.0F - var9.height()) / 2.0F, var8.getTextTertiary().getDaamkyColor().method7294(var7)
       );
       float var10 = var4 + var6 - 8.0F - 6.0F;
       float var11 = var5 + 8.5F;

@@ -190,7 +190,7 @@ public final class MeshBuffer implements AutoCloseable {
             RenderSystem.bindDefaultUniforms(var13);
             var13.setUniform("DynamicTransforms", var9);
             if (var4 != null) {
-               var13.setUniform("ZenithData", var4);
+               var13.setUniform("DaamkyData", var4);
             }
 
             for (int var14 = 0; var14 < 8; var14++) {

@@ -4,7 +4,7 @@ import klodovka.daamky.ModuleCategory;
 import klodovka.daamky.base.font.SvgIcon;
 
 public final class MenuIcons {
-   public static final MenuIcon ZENITH = MenuIcon.legacy('5');
+   public static final MenuIcon DAAMKY = MenuIcon.legacy('5');
    public static final MenuIcon HOME = MenuIcon.svg(SvgIcon.HOME);
    public static final MenuIcon SINGLEPLAYER = MenuIcon.svg(SvgIcon.SINGLEPLAYER);
    public static final MenuIcon MULTIPLAYER = MenuIcon.svg(SvgIcon.MULTIPLAYER);

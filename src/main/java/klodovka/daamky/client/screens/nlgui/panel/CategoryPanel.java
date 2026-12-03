@@ -43,7 +43,7 @@ public class CategoryPanel extends Panel {
    private static final DaamkyColor DOT_RING = new DaamkyColor("#121214");
    private static final float ICON_COLUMN = 10.0F;
    private static final float MAX_ROW_DELAY = 0.4F;
-   private static final String BRAND = HoverInfo.spaced("ZENITH");
+   private static final String BRAND = HoverInfo.spaced("DAAMKY");
    private static final int[] ENABLED_BY_CATEGORY = new int[ModuleCategory.values().length];
    private final List<CategoryPanel.Row> rows = new ArrayList<>();
    private long daysLeftFor = Long.MIN_VALUE;

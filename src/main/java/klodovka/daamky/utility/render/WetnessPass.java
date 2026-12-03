@@ -90,12 +90,12 @@ public final class WetnessPass {
                method3125(var18, "RainAmount", var6.intValue2 == 1 ? var6.floatValue18 : 0.0F);
                float[] var21 = FrameTimer.method756();
                Vector4f var22 = Util26.getVector4f();
-               method3125(var18, "ZenithSaturation", FrameTimer.method755());
+               method3125(var18, "DaamkySaturation", FrameTimer.method755());
                method3125(var18, "FogEnvironmentalStart", Util26.getFloatValue());
                method3125(var18, "FogEnvironmentalEnd", Util26.getFloatValue2());
                method3125(var18, "FogRenderDistanceStart", Util26.getFloatValue3());
                method3125(var18, "FogRenderDistanceEnd", Util26.getFloatValue4());
-               var18.method2831("ZenithGrade", var21[0], var21[1], var21[2], var21[3]);
+               var18.method2831("DaamkyGrade", var21[0], var21[1], var21[2], var21[3]);
                var18.method2831("FogColor", var22.x, var22.y, var22.z, var22.w);
                PostEffectManager.method2819(var10, identifier, var18);
                var10.addToFrame(var0, var1, var2, var3);

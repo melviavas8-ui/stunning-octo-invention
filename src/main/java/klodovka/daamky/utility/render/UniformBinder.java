@@ -56,7 +56,7 @@ public final class UniformBinder {
    public static void method5482(RenderPass var0, RenderPipeline var1) {
       GpuBufferSlice var2 = items2.get(var1);
       if (var2 != null) {
-         var0.setUniform("ZenithData", var2);
+         var0.setUniform("DaamkyData", var2);
       }
 
       UniformBinder.Data var3 = items.get(var1);

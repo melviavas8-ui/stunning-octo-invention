@@ -142,14 +142,14 @@ public abstract class ShaderDefinition {
       for (String var2 : this.items3.keySet()) {
          if (!this.items5.containsKey(var2) && this.items6.add(var2)) {
             LogUtils.getLogger()
-               .warn("Daamky: в блоке {} шейдера {} нет поля {} — значение никуда не попадёт", new Object[]{"ZenithData", this.identifier, var2});
+               .warn("Daamky: в блоке {} шейдера {} нет поля {} — значение никуда не попадёт", new Object[]{"DaamkyData", this.identifier, var2});
          }
       }
    }
 
    public void method5564(RenderPass var1, @Nullable GpuBufferSlice var2) {
       if (var2 != null) {
-         var1.setUniform("ZenithData", var2);
+         var1.setUniform("DaamkyData", var2);
       }
    }
 
@@ -161,7 +161,7 @@ public abstract class ShaderDefinition {
          }
 
          this.intValue3 = var1;
-         this.dynamicUniformStorage = UniformStorage.method1274("daamky ZenithData " + this.identifier, var1);
+         this.dynamicUniformStorage = UniformStorage.method1274("daamky DaamkyData " + this.identifier, var1);
       }
 
       return this.dynamicUniformStorage;
@@ -240,7 +240,7 @@ public abstract class ShaderDefinition {
       if (var0 == null) {
          return var1;
       } else {
-         int var2 = var0.indexOf("uniform ZenithData");
+         int var2 = var0.indexOf("uniform DaamkyData");
          if (var2 < 0) {
             return var1;
          } else {

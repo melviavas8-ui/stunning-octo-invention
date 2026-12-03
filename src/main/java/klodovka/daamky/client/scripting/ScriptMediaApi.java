@@ -288,9 +288,9 @@ public final class ScriptMediaApi {
                                  + var5
                                  + "; $s.Volume = "
                                  + var6
-                                 + "; $s.Speak($env:ZENITH_TTS_TEXT)"
+                                 + "; $s.Speak($env:DAAMKY_TTS_TEXT)"
                            );
-                           var6x.environment().put("ZENITH_TTS_TEXT", var3x);
+                           var6x.environment().put("DAAMKY_TTS_TEXT", var3x);
                            var6x.redirectErrorStream(true);
                            Process var7x = var6x.start();
                            var7x.getInputStream().readAllBytes();

@@ -17,7 +17,7 @@ uniform float SkyYaw;
 uniform float TanHalfFov;
 uniform float Aspect;
 
-uniform vec3 SkyZenith;
+uniform vec3 SkyDaamky;
 uniform vec3 SkyHorizon;
 uniform vec3 SkyNadir;
 
@@ -188,7 +188,7 @@ float cloudFbmCoarse(vec2 p) {
 
 vec3 baseGradient(vec3 dir) {
     float up = clamp(dir.y, 0.0, 1.0);
-    vec3 sky = mix(SkyHorizon, SkyZenith, pow(up, 0.58));
+    vec3 sky = mix(SkyHorizon, SkyDaamky, pow(up, 0.58));
     sky = mix(sky, SkyNadir, smoothstep(0.0, 0.62, -dir.y));
     return sky;
 }

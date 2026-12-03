@@ -9,8 +9,7 @@ import klodovka.daamky.ModuleInfo;
 import klodovka.daamky.Daamky;
 import klodovka.daamky.base.Module;
 import klodovka.daamky.client.events.ScreenRenderEvent;
-import klodovka.daamky.client.screens.bot.BotControlScreen;
-import klodovka.daamky.client.screens.nlgui.NLMenuScreen;
+import klodovka.daamky.client.screens.csgui.CsClickGui;
 import klodovka.daamky.client.settings.BooleanSetting;
 import klodovka.daamky.client.settings.ModeSetting;
 import klodovka.daamky.client.settings.Setting;
@@ -40,6 +39,7 @@ public final class MenuModule extends Module {
    private float floatValue;
    private float floatValue2;
    private Screen screen;
+   private CsClickGui gui;
 
    private MenuModule() {
       this.setKeyCode(344);
@@ -49,30 +49,18 @@ public final class MenuModule extends Module {
    public void onEnable() {
       if (mc.mouseHandler == null) {
          this.setEnabled(false);
-      } else {
+      } else if (!(mc.gui.screen() instanceof CsClickGui)) {
          this.screen = mc.gui.screen();
-         if (mc.gui.screen() != Daamky.getInstance().getNLMenuScreen()) {
-            NLMenuScreen var1 = Daamky.getInstance().getNLMenuScreen();
-            var1.initialize();
-            boolean var2 = this.screen instanceof BotControlScreen;
-            var1.getGuiModulePanel().setBotOnly(var2);
-            if (var2) {
-               var1.resetSearch();
-               var1.setType(NLMenuScreen.ElementsType.CATEGORY);
-               var1.getGuiModulePanel().setBotContext(((BotControlScreen)this.screen).getBotName());
-               var1.getGuiModulePanel().forceCategory(ModuleCategory.PLAYER);
-            }
-
-            mc.gui.setScreen(var1);
-            Daamky.getInstance().getClientSounds().method1561(Daamky.getInstance().getClientSounds().soundEvent);
-            super.onEnable();
-         }
+         this.gui = new CsClickGui();
+         mc.gui.setScreen(this.gui);
+         Daamky.getInstance().getClientSounds().method1561(Daamky.getInstance().getClientSounds().soundEvent);
+         super.onEnable();
       }
    }
 
    @Override
    public void onDisable() {
-      if (mc.gui.screen() == Daamky.getInstance().getNLMenuScreen()) {
+      if (this.gui != null && mc.gui.screen() == this.gui && !this.gui.isClosed()) {
          this.setEnabled(true);
       } else {
          super.onDisable();
@@ -95,17 +83,8 @@ public final class MenuModule extends Module {
          Daamky.getInstance().getKawaseBlur().method7349(var2);
       }
 
-      Daamky.getInstance().getNLMenuScreen().renderTop(var2, var2.getMouseX(), var2.getMouseY());
-      if (Daamky.getInstance().getNLMenuScreen().isFinish()) {
-         if (this.screen instanceof BotControlScreen) {
-            Screen var3 = this.screen;
-            this.screen = null;
-            if (mc.gui.screen() == Daamky.getInstance().getNLMenuScreen() || mc.gui.screen() == null) {
-               mc.gui.setScreen(var3);
-            }
-         }
-
-         this.toggle();
+      if (this.gui != null && !this.gui.isClosed() && mc.gui.screen() == this.gui) {
+         this.gui.renderTop(var2, var2.getMouseX(), var2.getMouseY());
       }
    }
 

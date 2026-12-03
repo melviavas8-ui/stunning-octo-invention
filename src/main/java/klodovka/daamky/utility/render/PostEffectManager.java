@@ -28,7 +28,7 @@ import klodovka.daamky.utility.mixin.accessors.PostEffectPassAccessor;
 import klodovka.daamky.utility.mixin.accessors.PostEffectProcessorAccessor;
 
 public final class PostEffectManager {
-   public static final String text = "ZenithPost";
+   public static final String text = "DaamkyPost";
    private static final Map<Identifier, List<List<PostEffectManager.Data>>> items = new HashMap<>();
    private static final Map<PostPass, MappableRingBuffer> items2 = new IdentityHashMap<>();
 
@@ -47,10 +47,10 @@ public final class PostEffectManager {
                if (!var7.isEmpty()) {
                   PostPass var8 = (PostPass)var4.get(var6);
                   Map var9 = ((PostEffectPassAccessor)(Object)var8).daamky$uniformBuffers();
-                  GpuBuffer var10 = (GpuBuffer)var9.get("ZenithPost");
+                  GpuBuffer var10 = (GpuBuffer)var9.get("DaamkyPost");
                   if (var10 != null) {
                      GpuBuffer var11 = method2820(var8, var10).currentBuffer();
-                     var9.put("ZenithPost", var11);
+                     var9.put("DaamkyPost", var11);
 
                      try (GpuBufferSlice.MappedView var12 = var11.slice().map(false, true)) {
                         ByteBuffer var13 = var12.data();
@@ -71,7 +71,7 @@ public final class PostEffectManager {
    private static MappableRingBuffer method2820(PostPass var0, GpuBuffer var1) {
       MappableRingBuffer var2 = items2.get(var0);
       if (var2 == null) {
-         var2 = new MappableRingBuffer(() -> "daamky ZenithPost", 130, (int)var1.size());
+         var2 = new MappableRingBuffer(() -> "daamky DaamkyPost", 130, (int)var1.size());
          items2.put(var0, var2);
          var1.close();
       } else {
@@ -163,7 +163,7 @@ public final class PostEffectManager {
       if (var1 == null) {
          return List.of();
       } else {
-         JsonArray var2 = var1.getAsJsonArray("ZenithPost");
+         JsonArray var2 = var1.getAsJsonArray("DaamkyPost");
          if (var2 == null) {
             return List.of();
          } else {

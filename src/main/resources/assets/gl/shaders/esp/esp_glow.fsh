@@ -32,12 +32,12 @@ const int OUTLINE_DIRS = 12;
 // Чисто чёрный пиксель — метка снаряда Predictions (Predictions#SHADER_GLOW_MARKER). Буфер
 // обводки общий, и цепочка огня разбирает его после нас, поэтому такие пиксели мы не трогаем:
 // ни в покрытие, ни в контур они не входят и до выхода доезжают нетронутыми.
-bool zenith_foreign(vec4 color) {
+bool daamky_foreign(vec4 color) {
     return color.a > 0.5 && max(color.r, max(color.g, color.b)) < 0.02;
 }
 
 float coverage(vec4 color) {
-    if (zenith_foreign(color)) {
+    if (daamky_foreign(color)) {
         return 0.0;
     }
     return clamp(max(color.a, max(color.r, max(color.g, color.b))), 0.0, 1.0);
@@ -45,7 +45,7 @@ float coverage(vec4 color) {
 
 void main() {
     vec4 source = texture(InSampler, texCoord);
-    if (zenith_foreign(source)) {
+    if (daamky_foreign(source)) {
         fragColor = source;
         return;
     }

@@ -28,7 +28,7 @@ public final class WorldGradePass {
             PostEffectManager.method2819(
                var7,
                identifier,
-               entry.method2828("ZenithSaturation", var5)
+               entry.method2828("DaamkySaturation", var5)
                   .method2828("NearPlane", 0.05F)
                   .method2828("FarPlane", Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState.depthFar)
                   .method2828("TanHalfFov", Util15.method2704())
@@ -38,7 +38,7 @@ public final class WorldGradePass {
                   .method2828("FogEnvironmentalEnd", Util26.getFloatValue2())
                   .method2828("FogRenderDistanceStart", Util26.getFloatValue3())
                   .method2828("FogRenderDistanceEnd", Util26.getFloatValue4())
-                  .method2831("ZenithGrade", var6[0], var6[1], var6[2], var6[3])
+                  .method2831("DaamkyGrade", var6[0], var6[1], var6[2], var6[3])
                   .method2831("FogColor", var8.x, var8.y, var8.z, var8.w)
             );
             var7.addToFrame(var0, var1, var2, var3);
