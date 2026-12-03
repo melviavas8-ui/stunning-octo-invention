@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "daamky",
+  "version": "${version}",
+  "name": "DaamkyDLC",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/daamky/icons/avatar.png",
+  "environment": "client",
+  "provides": [
+    "daamky_figura_runtime",
+    "daamky-addon-api",
+    "playeranimator",
+    "player-animator"
+  ],
+  "entrypoints": {
+    "preLaunch": [
+      "klodovka.daamky.init.DaamkyPreLaunch"
+    ],
+    "client": [
+      "dev.porno.playerAnim.fabric.client.FabricClientInitializer",
+      "klodovka.daamky.base.figura.HeadlessCompatibilityEntrypoint",
+      "klodovka.daamky.init.DaamkyInitializer"
+    ]
+  },
+  "mixins": [
+    "daamkydlc.mixins.json",
+    "daamky-figura.mixins.json",
+    "playerAnimator-common.mixins.json"
+  ],
+  "accessWidener": "daamky.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "~26.3"
+  }
+}
