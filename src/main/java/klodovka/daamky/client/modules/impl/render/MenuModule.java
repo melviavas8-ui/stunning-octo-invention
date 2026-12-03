@@ -98,7 +98,7 @@ public final class MenuModule extends Module {
       }
       if (restoreMouse && this.grabbedMouseBeforeOpen) {
          try {
-            if (mc.screen == null) {
+            if (mc.gui.screen() == null) {
                mc.mouseHandler.grabMouse();
             }
          } catch (Throwable ignored) {}
