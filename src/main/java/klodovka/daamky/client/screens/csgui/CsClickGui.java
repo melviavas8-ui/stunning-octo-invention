@@ -8,8 +8,8 @@ import java.util.Set;
 import klodovka.daamky.client.modules.impl.render.MenuModule;
 import klodovka.daamky.client.screens.csgui.CsClickGuiModel.Category;
 import klodovka.daamky.client.screens.csgui.CsClickGuiModel.Module;
+import klodovka.daamky.utility.misc.KeyCompat;
 import klodovka.daamky.utility.render.display.base.CustomDrawContext;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -60,10 +60,9 @@ public final class CsClickGui extends Screen {
 		long now=System.nanoTime();
 		float dt=Math.min(.05f,(now-lastFrame)/1_000_000_000f);
 		lastFrame=now;
-		long window = Minecraft.getInstance().getWindow().handle();
-		boolean down = InputConstants.isKeyDown(window, InputConstants.MOUSE_BUTTON_LEFT);
+		boolean down = KeyCompat.isMouseDown(0);
 		boolean pressed=down&&!previousDown;
-		boolean rightDown = InputConstants.isKeyDown(window, InputConstants.MOUSE_BUTTON_RIGHT);
+		boolean rightDown = KeyCompat.isMouseDown(1);
 		boolean rightPressed=rightDown&&!previousRightDown;
 		Layout l=Layout.create(width,height);
 		boolean popupWasOpen=settings.popupOpen();
@@ -252,23 +251,25 @@ private static boolean hit(float mx,float my,float x,float y,float w,float h){
 		return super.charTyped(event);
 	}
 	@Override public boolean keyPressed(KeyEvent event){
+		// event.key() is SDL scancode in MC 26.3; convert to GLFW for internal storage
+		int glfwKey = KeyCompat.toGlfw(event.key());
         if(bindingModule!=null){
             Module target=bindingModule;
             bindingModule=null;
-            if(event.key()==InputConstants.KEY_ESCAPE)return true;
-            int key=event.key()==InputConstants.KEY_BACKSPACE||event.key()==InputConstants.KEY_DELETE
-                ?-1:event.key();
+            if(glfwKey == 256) return true; // ESC
+            int key = (glfwKey == 259 || glfwKey == 261) ? -1 : glfwKey; // BACKSPACE / DELETE
             target.setKeyCode(key);
             return true;
-        }		if(searchFocused){
-			if(event.key()==InputConstants.KEY_BACKSPACE){
+        }
+		if(searchFocused){
+			if(glfwKey == 259){ // BACKSPACE
 				if(!search.isEmpty())search=search.substring(0,search.offsetByCodePoints(search.length(),-1));scrollOffset=scrollTarget=0;
 				return true;
 			}
-			if(event.key()==InputConstants.KEY_ENTER){searchFocused=false;return true;}
-			if(event.key()==InputConstants.KEY_ESCAPE){searchFocused=false;return true;}
+			if(glfwKey == 257){searchFocused=false;return true;} // ENTER
+			if(glfwKey == 256){searchFocused=false;return true;} // ESC
 		}
-		if(event.key()==MenuModule.INSTANCE.getKeyCode()){onClose();return true;}
+		if(glfwKey == MenuModule.INSTANCE.getKeyCode()){onClose();return true;}
 		return super.keyPressed(event);
 	}
 	@Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){

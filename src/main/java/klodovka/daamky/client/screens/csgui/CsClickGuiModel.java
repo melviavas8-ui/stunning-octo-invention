@@ -15,7 +15,7 @@ import klodovka.daamky.client.settings.GroupSetting;
 import klodovka.daamky.client.settings.ModeSetting;
 import klodovka.daamky.client.settings.MultiSelectSetting;
 import klodovka.daamky.client.settings.SliderSetting;
-import com.mojang.blaze3d.platform.InputConstants;
+import klodovka.daamky.utility.misc.KeyCompat;
 
 /** Adapter between the CsClickGui widgets and the Daamky modules and settings. */
 public final class CsClickGuiModel {
@@ -345,23 +345,21 @@ public final class CsClickGuiModel {
 
     public static String keyName(int key) {
         if (key <= 0) return "NONE";
-        try {
-            InputConstants.Key inputKey = InputConstants.getKey(key, -1);
-            String n = inputKey.getDisplayName().getString();
-            if (n != null && !n.isBlank()) return n.toUpperCase(java.util.Locale.ROOT);
-        } catch (Exception ignored) {}
+        String n = KeyCompat.keyName(key);
+        if (n != null && !n.isBlank()) return n.toUpperCase(java.util.Locale.ROOT);
+        // fallback for special keys (GLFW codes)
         return switch (key) {
-            case InputConstants.KEY_SPACE -> "SPACE";
-            case InputConstants.KEY_LEFT_SHIFT -> "LSHIFT";
-            case InputConstants.KEY_RIGHT_SHIFT -> "RSHIFT";
-            case InputConstants.KEY_LEFT_CONTROL -> "LCTRL";
-            case InputConstants.KEY_RIGHT_CONTROL -> "RCTRL";
-            case InputConstants.KEY_LEFT_ALT -> "LALT";
-            case InputConstants.KEY_RIGHT_ALT -> "RALT";
-            case InputConstants.KEY_TAB -> "TAB";
-            case InputConstants.KEY_ENTER -> "ENTER";
-            case InputConstants.KEY_CAPS_LOCK -> "CAPS";
-            default -> key >= InputConstants.KEY_F1 && key <= InputConstants.KEY_F25 ? "F" + (key - InputConstants.KEY_F1 + 1) : "KEY" + key;
+            case 32 -> "SPACE";
+            case 340 -> "LSHIFT";
+            case 344 -> "RSHIFT";
+            case 341 -> "LCTRL";
+            case 345 -> "RCTRL";
+            case 342 -> "LALT";
+            case 346 -> "RALT";
+            case 258 -> "TAB";
+            case 257 -> "ENTER";
+            case 280 -> "CAPS";
+            default -> key >= 290 && key <= 314 ? "F" + (key - 290 + 1) : "KEY" + key;
         };
     }
 
