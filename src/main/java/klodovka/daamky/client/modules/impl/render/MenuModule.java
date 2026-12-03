@@ -90,7 +90,12 @@ public final class MenuModule extends Module {
 
    @EventTarget(3)
    public void method5343(ScreenRenderEvent var1) {
-      // Drawing is done inside CsClickGui.extractRenderState (native screen path).
+      // Fallback draw if Screen.extractRenderState did not run this frame
+      if (this.gui != null && !this.gui.isClosed() && mc.gui.screen() == this.gui) {
+         try {
+            this.gui.renderTop(var1.getMenuDrawContext(), var1.getMenuDrawContext().getMouseX(), var1.getMenuDrawContext().getMouseY());
+         } catch (Throwable ignored) {}
+      }
    }
 
    /** Close without the onDisable guard that keeps the module enabled while the screen is open. */

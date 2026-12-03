@@ -344,7 +344,6 @@ public final class CsClickGuiModel {
     }
 
     public static String keyName(int key) {
-        // Mouse buttons are stored as 0..4 (KeyName.MOUSE_*)
         if (key == 0) return "MOUSE1";
         if (key == 1) return "MOUSE2";
         if (key == 2) return "MOUSE3";
@@ -368,27 +367,11 @@ public final class CsClickGuiModel {
         };
     }
 
-    private static String catName(ModuleCategory category) {
-        String key = "category." + category.name().toLowerCase(java.util.Locale.ROOT);
-        String tr = Daamky.getInstance().getLocalization().translate(key);
-        if (tr != null && !tr.equals(key) && !tr.isBlank()) return tr;
-        String lang = Daamky.getInstance().getLocalization().getText();
-        if ("ru".equals(lang)) {
-            return switch (category) {
-                case COMBAT -> "Бой";
-                case MOVEMENT -> "Движение";
-                case MISC -> "Разное";
-                case RENDER -> "Визуалы";
-                case PLAYER -> "Игрок";
-                case THEMES -> "Темы";
-            };
-        }
-        return category.getName();
-    }
-
     public static List<Category> create() {
         List<Category> result = new ArrayList<>();
+        // Real module categories only (Modes strip handles Tools/Scripts/...)
         for (ModuleCategory category : ModuleCategory.values()) {
+            if (category == ModuleCategory.THEMES) continue; // Themes is a top-level mode
             List<Module> modules = new ArrayList<>();
             for (klodovka.daamky.base.Module core : Daamky.getInstance().getModuleManager().getItems()) {
                 if (core.getCategory() != category || core.isHidden()) continue;
@@ -396,49 +379,9 @@ public final class CsClickGuiModel {
             }
             if (modules.isEmpty()) continue;
             String icon = category.getIcon();
-            result.add(new Category(catName(category), icon == null || icon.isEmpty() ? '?' : icon.charAt(0), modules));
+            result.add(new Category(category.getName(), icon == null || icon.isEmpty() ? '?' : icon.charAt(0), modules));
         }
-        // Extra tabs from the old menu
-        addExtra(result, "Tools", '7', m -> {
-            String n = m.getNameLower();
-            return n.contains("tool") || n.contains("helper") || n.contains("inventory")
-                || n.contains("craft") || n.contains("auction");
-        });
-        addExtra(result, "HUD", ':', m -> {
-            String n = m.getNameLower();
-            return n.contains("hud") || n.contains("interface") || n.contains("watermark")
-                || n.contains("arraylist") || n.contains("targethud") || n.contains("crosshair");
-        });
-        addExtra(result, "Scripts", ';', m -> {
-            String n = m.getNameLower();
-            return n.contains("script") || n.contains("lua");
-        });
-        addExtra(result, "Configs", 'C', m -> {
-            String n = m.getNameLower();
-            return n.contains("config") || n.contains("profile") || n.contains("theme");
-        });
         return result;
-    }
-
-    private static void addExtra(List<Category> result, String name, int icon,
-            java.util.function.Predicate<klodovka.daamky.base.Module> filter) {
-        List<Module> modules = new ArrayList<>();
-        for (klodovka.daamky.base.Module core : Daamky.getInstance().getModuleManager().getItems()) {
-            if (core.isHidden()) continue;
-            if (filter.test(core)) modules.add(live(core));
-        }
-        String label = name;
-        String lang = Daamky.getInstance().getLocalization().getText();
-        if ("ru".equals(lang)) {
-            label = switch (name) {
-                case "Tools" -> "Инструменты";
-                case "HUD" -> "Интерфейс";
-                case "Scripts" -> "Скрипты";
-                case "Configs" -> "Конфиги";
-                default -> name;
-            };
-        }
-        result.add(new Category(label, icon, modules));
     }
 
     private static Module live(klodovka.daamky.base.Module core) {
