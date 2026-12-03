@@ -4,13 +4,12 @@ import com.darkmagician6.eventapi.EventTarget;
 import com.google.gson.JsonObject;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.screens.Screen;
 import klodovka.daamky.ModuleCategory;
 import klodovka.daamky.ModuleInfo;
 import klodovka.daamky.Daamky;
 import klodovka.daamky.base.Module;
 import klodovka.daamky.client.events.ScreenRenderEvent;
-import klodovka.daamky.client.screens.csgui.CsClickGui;
+import klodovka.daamky.client.screens.punch.PunchOverlay;
 import klodovka.daamky.client.settings.BooleanSetting;
 import klodovka.daamky.client.settings.ModeSetting;
 import klodovka.daamky.client.settings.Setting;
@@ -18,9 +17,7 @@ import klodovka.daamky.client.settings.SliderSetting;
 import klodovka.daamky.utility.render.display.base.MenuDrawContext;
 
 /**
- * Blade-style overlay menu: does NOT call setScreen.
- * Renders on top of the world via ScreenRenderEvent and releases the mouse.
- * This is the reliable open path on MC 26.3 (SDL).
+ * Opens Punch-style overlay. Does NOT use CsClickGui. Does NOT call setScreen.
  */
 @ModuleInfo(
    name = "Menu",
@@ -43,12 +40,12 @@ public final class MenuModule extends Module {
    private boolean flag;
    private float floatValue;
    private float floatValue2;
-   private CsClickGui gui;
+   private PunchOverlay gui;
    private boolean overlayOpen;
    private boolean grabbedMouseBeforeOpen;
 
    private MenuModule() {
-      this.setKeyCode(344); // Right Shift
+      this.setKeyCode(344);
    }
 
    public boolean isOverlayOpen() {
@@ -62,14 +59,12 @@ public final class MenuModule extends Module {
          return;
       }
       if (this.overlayOpen && this.gui != null && !this.gui.isClosed()) {
-         // already open
          return;
       }
-      this.gui = new CsClickGui();
+      this.gui = new PunchOverlay();
       this.overlayOpen = true;
       this.grabbedMouseBeforeOpen = mc.mouseHandler.isMouseGrabbed();
       try {
-         // free cursor like Blade MenuOverlay.open
          KeyMapping.releaseAll();
          mc.mouseHandler.releaseMouse();
       } catch (Throwable ignored) {}
@@ -116,16 +111,17 @@ public final class MenuModule extends Module {
    @EventTarget(3)
    public void method5343(ScreenRenderEvent var1) {
       if (!this.overlayOpen || this.gui == null || this.gui.isClosed()) {
+         if (this.overlayOpen) {
+            // closed via ESC inside overlay
+            closeOverlay(true);
+            this.setEnabled(false);
+         }
          return;
       }
       MenuDrawContext ctx = var1.getMenuDrawContext();
       try {
-         // Ensure gui has screen size even without being a real Screen
-         this.gui.ensureSize(
-            mc.getWindow().getGuiScaledWidth(),
-            mc.getWindow().getGuiScaledHeight()
-         );
-         this.gui.renderTop(ctx, ctx.getMouseX(), ctx.getMouseY());
+         this.gui.ensureSize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+         this.gui.render(ctx, ctx.getMouseX(), ctx.getMouseY());
       } catch (Throwable ignored) {}
    }
 
@@ -187,15 +183,9 @@ public final class MenuModule extends Module {
       super.load(var1);
       if (var1 != null && var1.has("GuiPosition") && var1.get("GuiPosition").isJsonObject()) {
          JsonObject var2 = var1.getAsJsonObject("GuiPosition");
-         if (var2.has("saved")) {
-            this.flag = var2.get("saved").getAsBoolean();
-         }
-         if (var2.has("x")) {
-            this.floatValue = var2.get("x").getAsFloat();
-         }
-         if (var2.has("y")) {
-            this.floatValue2 = var2.get("y").getAsFloat();
-         }
+         if (var2.has("saved")) this.flag = var2.get("saved").getAsBoolean();
+         if (var2.has("x")) this.floatValue = var2.get("x").getAsFloat();
+         if (var2.has("y")) this.floatValue2 = var2.get("y").getAsFloat();
       }
    }
 }
